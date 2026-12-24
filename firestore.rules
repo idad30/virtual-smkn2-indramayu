@@ -57,10 +57,25 @@ service cloud.firestore {
     match /players/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
-
-      // Registrasi dan perubahan data sensitif hanya melalui Cloud Functions/admin.
-      allow create: if false;
-
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','fullName','instagram','gender','grade','major','classNumber','status','schoolStatus','position','avatarId','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','fullName','instagram','gender','grade','major','classNumber','status','schoolStatus','position','avatarId','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 3
+        && request.resource.data.fullName.size() <= 70
+        && request.resource.data.instagram is string
+        && request.resource.data.instagram.size() <= 30
+        && request.resource.data.gender in ['L','P']
+        && request.resource.data.grade in ['X','XI','XII']
+        && validMajor(request.resource.data.major)
+        && validClass(request.resource.data.major,request.resource.data.classNumber)
+        && request.resource.data.status == 'approved'
+        && request.resource.data.schoolStatus == (request.resource.data.gender == 'L' ? 'Taruna' : 'Taruni')
+        && request.resource.data.position == 'Anggota'
+        && request.resource.data.avatarId in ['taruna','taruni','sporty','formal']
+        && request.resource.data.createdAt == request.time;
       allow update: if (
         signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarId','fullName'])
@@ -75,7 +90,7 @@ service cloud.firestore {
         && request.resource.data.position is string
         && request.resource.data.position.size() >= 1
         && request.resource.data.position.size() <= 50
-        && request.resource.data.status in ['pending','approved','suspended']
+        && request.resource.data.status in ['approved','suspended']
       );
       allow delete: if false;
     }
