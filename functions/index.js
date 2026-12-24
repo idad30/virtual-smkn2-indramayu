@@ -31,11 +31,11 @@ exports.registerPlayer=onCall(async request=>{
   tx.set(countRef,{grade,major,classNumber:chosen,count:(old.exists?(old.data().count||0):0)+1},{merge:true});
   tx.create(playerRef,{
    uid,fullName,instagram,gender,grade,major,classNumber:chosen,
-   status:"pending",schoolStatus:gender==="L"?"Taruna":"Taruni",
+   status:"approved",schoolStatus:gender==="L"?"Taruna":"Taruni",
    position:"Anggota",followDeclaration:true,
    createdAt:admin.firestore.FieldValue.serverTimestamp()
   });
-  return {status:"pending",className:`${grade} ${major} ${chosen}`};
+  return {status:"approved",className:`${grade} ${major} ${chosen}`};
  });
 });
 
