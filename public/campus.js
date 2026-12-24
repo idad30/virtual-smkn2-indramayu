@@ -4,6 +4,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gsta
 import { getFirestore, doc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { initCampusFeatures } from "./campus-features.js";
+import { initTKJLifeSimulator } from "./tkj-life-simulator.js";
 
 // Akses kampus tetap memakai akun anonim Firebase dan status approved.
 const app = initializeApp(firebaseConfig);
@@ -1449,6 +1450,7 @@ document.querySelector("#jump").addEventListener("click",()=>{jumpUntil=performa
 let last=0, walkPhase=0;
 let walkStarted=false;
 let campusFeatures = null;
+let tkjLife = null;
 const moveVelocity=new THREE.Vector3();
 const desiredVelocity=new THREE.Vector3();
 function animate(now) {
@@ -1565,6 +1567,7 @@ async function start() {
     studentCard(data);
     watchPromotion(auth.currentUser.uid);
     campusFeatures = initCampusFeatures({ app, uid: auth.currentUser.uid, profile: data, player, scene, THREE, places: campusPlaces });
+    tkjLife = initTKJLifeSimulator({ profile: data, uid: auth.currentUser.uid });
     if(walkRequested) beginCampusWalk();
   } catch(error) {
     console.error("Campus error:",error);
