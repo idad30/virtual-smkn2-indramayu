@@ -29,6 +29,11 @@
     #start-walk{width:100%;margin-top:10px;padding:15px;border-radius:12px;background:#e8bd58;color:#102b43;font-weight:900;letter-spacing:1px}
     #landscape-hint{display:none;position:fixed;inset:0;z-index:30;background:#071522f5;color:white;align-items:center;justify-content:center;text-align:center;padding:32px;font:bold 17px/1.5 Arial}
     @media(max-width:700px) and (orientation:portrait){#landscape-hint{display:flex}}
+    #game-hud{display:none;position:fixed;top:14px;left:14px;z-index:7;width:min(270px,calc(100vw - 28px));padding:12px 15px;border:1px solid #d4af37;border-radius:12px;background:rgba(7,20,32,.88);color:#fff;font:11px/1.5 Arial,sans-serif;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px);pointer-events:none}
+    #game-hud strong{display:block;color:#f0cd75;font-size:12px;letter-spacing:1px}
+    #game-hud .hud-sub{color:#9fb4c4;font-size:9px;letter-spacing:1px;margin-top:3px}
+    #game-hud .hud-mission{margin-top:9px;padding-top:8px;border-top:1px solid #ffffff24;color:#dce7ef}
+    #game-hud .hud-mission b{color:#f0cd75}
     .datetime-panel{position:fixed;left:14px;bottom:14px;z-index:7;padding:9px 13px;border:1px solid #d4af37;border-radius:11px;background:rgba(9,27,42,.92);color:#fff;font:11px/1.55 Arial,sans-serif;box-shadow:0 5px 18px #0003;backdrop-filter:blur(8px)}
     .datetime-panel strong{display:block;color:#e8bd58;font-size:12px;letter-spacing:.4px}
     .creator-link{color:#9edcf5;text-decoration:none;font-weight:bold}
@@ -46,11 +51,11 @@
       <button id="start-walk" type="button">JALAN-JALAN</button>
     </div>
   </section>
-  <div id="landscape-hint">Putar HP ke posisi mendatar untuk pengalaman bermain yang lebih nyaman.</div>
+  <div id="landscape-hint">Putar HP ke posisi mendatar untuk pengalaman bermain yang lebih nyaman.</div>\n  <aside id="game-hud"><strong>VIRTUAL SMKN 2 INDRAMAYU</strong><div class="hud-sub">SCHOOL LIFE SIMULATOR · OPEN WORLD</div><div class="hud-mission"><b>MISI UTAMA</b><br>Jelajahi lingkungan sekolah dan temukan berbagai lokasi.</div></aside>
   <aside class="datetime-panel" aria-live="off"><strong id="campus-day">Memuat hari...</strong><span id="campus-date">Memuat tanggal...</span><br><span id="campus-time">Memuat waktu...</span><br><span>Support Creator: <a class="creator-link" href="https://www.instagram.com/hjrcoo/" target="_blank" rel="noopener">@hjrcoo</a></span></aside>
   <div class="mobile-controls">
     <div id="joystick" aria-label="Joystick gerak"><div id="stick"></div></div>
-    <div class="actions"><button id="jump" type="button">LOMPAT</button><button id="run" type="button">LARI</button></div>
+    <div class="actions"><button id="interact" type="button">INTERAKSI</button><button id="jump" type="button">LOMPAT</button><button id="run" type="button">LARI</button></div>
   </div>
   <script>
     (() => {
