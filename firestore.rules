@@ -26,19 +26,17 @@ service cloud.firestore {
          (major == 'TP' && number >= 1 && number <= 2));
     }
 
-    // Pengaturan maintenance dapat dibaca publik agar semua halaman tahu statusnya.
-    // Hanya UID admin yang boleh mengubahnya.
     match /settings/maintenance {
       allow get: if true;
       allow list: if false;
-      allow create, update: if signedIn() && request.auth.uid == '7mQtL5NIu0RtN5UOWy8TLiWL5zP2'
+      allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['enabled','message','expectedEnd','updatedAt'])
         && request.resource.data.enabled is bool
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 240
         && request.resource.data.expectedEnd is string
         && request.resource.data.expectedEnd.size() <= 80;
-      allow delete: if signedIn() && request.auth.uid == '7mQtL5NIu0RtN5UOWy8TLiWL5zP2';
+      allow delete: if isAdmin();
     }
 
     match /settings/uniforms {
@@ -57,66 +55,37 @@ service cloud.firestore {
     }
 
     match /players/{uid} {
-      // Admin dapat melihat daftar pemain; pemain biasa hanya dapat membaca datanya sendiri.
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
 
-      // Akun baru langsung aktif. Status dan jabatan awal ditetapkan oleh aturan.
-      allow create: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasAll([
-          'uid','fullName','instagram','gender','grade','major','classNumber',
-          'status','schoolStatus','position','followDeclaration','createdAt'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'uid','fullName','instagram','gender','grade','major','classNumber',
-          'status','schoolStatus','position','followDeclaration','createdAt'
-        ])
-        && request.resource.data.uid == uid
-        && request.resource.data.fullName is string
-        && request.resource.data.fullName.size() >= 3
-        && request.resource.data.fullName.size() <= 70
-        && request.resource.data.instagram is string
-        && request.resource.data.instagram.matches('^[A-Za-z0-9._]{2,30}$')
-        && request.resource.data.gender in ['L','P']
+      // Registrasi dan perubahan data sensitif hanya melalui Cloud Functions/admin.
+      allow create: if false;
+
+      allow update: if (
+        signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarId','fullName'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avatarId']) || request.resource.data.avatarId in ['taruna','taruni','sporty','formal'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['fullName']) || (request.resource.data.fullName is string && request.resource.data.fullName.size() >= 3 && request.resource.data.fullName.size() <= 70))
+      ) || (
+        isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['grade','major','classNumber','position','status'])
         && request.resource.data.grade in ['X','XI','XII']
         && validMajor(request.resource.data.major)
         && validClass(request.resource.data.major,request.resource.data.classNumber)
-        && request.resource.data.status == 'approved'
-        && request.resource.data.schoolStatus == (request.resource.data.gender == 'L' ? 'Taruna' : 'Taruni')
-        && request.resource.data.position == 'Anggota'
-        && request.resource.data.followDeclaration == true
-        && request.resource.data.createdAt == request.time;
-
-      // Pemain hanya dapat mengubah avatar dan nama miliknya sendiri.
-      allow update: if (signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarId','fullName'])
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avatarId']) || request.resource.data.avatarId in ['taruna','taruni','sporty','formal'])
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['fullName']) || (request.resource.data.fullName is string && request.resource.data.fullName.size() >= 3 && request.resource.data.fullName.size() <= 70)))
-        // Admin boleh mengelola kelas, jabatan, dan status akun.
-        || (isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['grade','major','classNumber','position','status'])
-          && request.resource.data.grade in ['X','XI','XII']
-          && validMajor(request.resource.data.major)
-          && validClass(request.resource.data.major,request.resource.data.classNumber)
-          && request.resource.data.position is string
-          && request.resource.data.position.size() >= 1
-          && request.resource.data.position.size() <= 50
-          && request.resource.data.status in ['approved','suspended']);
-      // Perubahan jabatan dan penghapusan akun melalui backend admin tepercaya.
+        && request.resource.data.position is string
+        && request.resource.data.position.size() >= 1
+        && request.resource.data.position.size() <= 50
+        && request.resource.data.status in ['pending','approved','suspended']
+      );
       allow delete: if false;
     }
 
     match /attendance/{attendanceId} {
-      // Izinkan pemeriksaan dokumen yang belum ada agar absensi pertama dapat dibuat.
-      // Jika dokumen sudah ada, hanya pemiliknya yang boleh membacanya.
       allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid);
       allow list: if false;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly([
-          'uid','fullName','major','grade','classNumber','date','status','createdAt'
-        ])
+        && request.resource.data.keys().hasOnly(['uid','fullName','major','grade','classNumber','date','status','createdAt'])
         && request.resource.data.fullName is string
         && request.resource.data.major is string
         && request.resource.data.grade in ['X','XI','XII']
