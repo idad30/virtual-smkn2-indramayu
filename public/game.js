@@ -18,9 +18,9 @@ if(!supportsWebGL2){
     {id:"canteen",x:-24,z:-22,w:14,d:11,name:"KANTIN",color:"#dfbd83"},
     {id:"store",x:27,z:9,w:15,d:12,name:"TOKO KOMPUTER",color:"#d7d1c3"},
     {id:"kos",x:-26,z:13,w:15,d:13,name:"RUMAH KOS",color:"#d9c3a5"},
-    {id:"hall",x:0,z:46,w:18,d:14,name:"BALAI WARGA",color:"#d8d8ca"}
+    {id:"hall",x:0,z:46,w:18,d:14,name:"BALAI WARGA",color:"#d8d8ca"},{id:"classroom",x:-19,z:-49,w:15,d:12,name:"RUANG KELAS TKJ",color:"#d4dce0"},{id:"library",x:43,z:-45,w:14,d:12,name:"PERPUSTAKAAN",color:"#c9d6c6"}
   ];
-  const people=[{id:"teacher",x:17,z:-17,name:"Pak Deni · Guru TKJ",color:"#923e35"},{id:"friend",x:-5,z:-40,name:"Raka · Teman sekelas",color:"#28648a"},{id:"canteen",x:-20,z:-14,name:"Penjaga kantin",color:"#477c55"},{id:"store",x:29,z:4,name:"Penjaga toko",color:"#70549a"}];
+  const people=[{id:"teacher",x:17,z:-17,name:"Pak Deni · Guru TKJ",color:"#923e35"},{id:"friend",x:-5,z:-40,name:"Raka · Teman sekelas",color:"#28648a"},{id:"canteen",x:-20,z:-14,name:"Penjaga kantin",color:"#477c55"},{id:"store",x:29,z:4,name:"Penjaga toko",color:"#70549a"},{id:"classroom",x:-15,z:-40,name:"Ketua kelas · Dimas",color:"#276b70"},{id:"library",x:39,z:-38,name:"Petugas perpustakaan",color:"#805b37"}];
   function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
   addEventListener("resize",resize);resize();
   function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
@@ -32,6 +32,8 @@ if(!supportsWebGL2){
   function interact(){if(!nearest){toast("Dekati guru, teman, atau bangunan untuk berinteraksi.");return}
     if(nearest.id==="teacher"){openPanel("Pak Deni · Guru TKJ",'<p>“Selamat datang di jurusan TKJ! Hari ini kita akan mengenal sekolah dan laboratorium.”</p><button class="panel-action" id="ok">MENGERTI</button>');$("ok").onclick=()=>{closePanel();complete("teacher")}}
     else if(nearest.id==="lab"){openPanel("Laboratorium TKJ",'<p>Tempat praktik komputer dan jaringan.</p><div class="row"><span>Router & Switch</span><b>Perangkat jaringan</b></div><div class="row"><span>Kabel UTP</span><b>Media LAN</b></div><button class="panel-action" id="practice">MULAI PRAKTIK</button>');$("practice").onclick=()=>{closePanel();complete("lab");toast("Modul praktik lanjutan akan hadir pada update berikutnya.")}}
+    else if(nearest.id==="classroom"){openPanel("Ruang Kelas TKJ",'<p>Pelajaran hari ini: Dasar-Dasar Teknik Jaringan Komputer dan Telekomunikasi.</p><div class="row"><span>Materi</span><b>Topologi LAN</b></div><button class="panel-action" id="attend">IKUTI PELAJARAN</button>');$("attend").onclick=()=>{state.xp+=20;closePanel();save();toast("Pelajaran selesai · +20 XP")}}
+    else if(nearest.id==="library"){openPanel("Perpustakaan",'<p>Belajar mandiri untuk menambah pengalaman.</p><button class="panel-action" id="readbook">BACA BUKU JARINGAN</button>');$("readbook").onclick=()=>{state.xp+=15;closePanel();save();toast("Belajar mandiri · +15 XP")}}
     else if(nearest.id==="friend"){openPanel("Raka · Teman sekelas",'<p>“Eh, kamu anak baru TKJ juga? Yuk belajar jaringan bareng!”</p><button class="panel-action" id="hi">SAPA RAKA</button>');$("hi").onclick=()=>{closePanel();complete("friend");toast("Raka: Sampai ketemu di kelas!")}}
     else{openPanel(nearest.name,'<p>Selamat datang! Air mineral tersedia seharga Rp4.000.</p><button class="panel-action" id="buy">BELI AIR MINERAL · Rp4.000</button>');$("buy").onclick=()=>{if(state.money<4000){toast("Uang belum cukup.");return}state.money-=4000;state.inventory.push("Air mineral");save();updateHud();closePanel();toast("Air mineral dibeli.")}}
   }
