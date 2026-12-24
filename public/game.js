@@ -6,7 +6,7 @@ if(!supportsWebGL2){
   document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#101b2a;color:#fff;font:16px system-ui;padding:28px;text-align:center"><section><h1>TKJ LIFE SIMULATOR</h1><p>Game ini membutuhkan browser dengan dukungan WebGL 2. Aktifkan akselerasi hardware atau gunakan browser/perangkat yang mendukung WebGL 2.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:10px;background:#e4b64f;font-weight:700">COBA LAGI</button></section></main>';
   throw new Error("WebGL 2 tidak tersedia. Mode 2D dinonaktifkan.");
 }
-const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9dc7d7);scene.fog=new THREE.Fog(0x9dc7d7,48,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:true,powerPreference:"high-performance"});
