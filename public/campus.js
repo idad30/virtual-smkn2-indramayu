@@ -22,7 +22,7 @@ async function checkStudentAccess() {
   const snap = await getDoc(doc(db, "players", user.uid));
   if (!snap.exists()) throw new Error("Data pendaftaran tidak ditemukan. Silakan daftar terlebih dahulu.");
   const data = snap.data();
-  if (data.status !== "approved") throw new Error("Akun belum disetujui admin.");
+  if (data.status === "suspended") throw new Error("Akun ini sedang dinonaktifkan.");
   return data;
 }
 
