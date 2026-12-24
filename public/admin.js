@@ -76,7 +76,7 @@ function renderRows(){
     const major=cellInput(p.major,"select",["NKPI","APHPI","TKJ","RPL","TAB","KULINER","APAPL","TP"].map(v=>[v,v]));
     const classNo=cellInput(p.classNumber,"select",Array.from({length:3},(_,i)=>[String(i+1),String(i+1)]));
     const position=cellInput(p.position||"Anggota");
-    const status=cellInput(p.status,"select",[["Menunggu verifikasi","pending"],["Aktif","approved"],["Ditangguhkan","suspended"]]);
+    const status=cellInput(p.status,"select",[["Aktif","approved"],["Ditangguhkan","suspended"]]);
     const action=document.createElement("td"),save=document.createElement("button");save.className="save-row";save.textContent="SIMPAN";
     save.addEventListener("click",async()=>{
       const classNumber=Number(classNo.value);
