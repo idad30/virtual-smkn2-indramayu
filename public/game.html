@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#081522"><meta name="description" content="TKJ Life Simulator Indonesia - game kehidupan siswa TKJ dalam dunia 3D.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="game.css">
+<title>TKJ Life Simulator Indonesia</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"><canvas id="world"></canvas>
+<header class="hud-top"><div class="brand"><span class="brand-icon">T</span><div><b>TKJ LIFE</b><small>INDRAMAYU · OPEN WORLD</small></div></div><div class="top-stats"><div><small>WAKTU</small><b id="clock">07:00</b></div><div><small>UANG</small><b id="money">Rp50.000</b></div><div><small>HARI</small><b id="day">SENIN · 01</b></div></div><button id="pause" class="icon-btn" aria-label="Menu">Ⅱ</button></header>
+<aside class="mission-card"><div class="eyebrow"><i></i> MISI AKTIF</div><b id="mission-title">Hari pertama di TKJ</b><p id="mission-desc">Temui Pak Deni di depan Lab TKJ.</p><div class="mission-progress"><span id="mission-progress"></span></div><small id="mission-step">0 / 3 tujuan</small></aside>
+<div class="location" id="location">LINGKUNGAN SEKOLAH</div>
+<div class="toast" id="toast"></div>
+<div class="interact-hint" id="hint">E · INTERAKSI</div>
+<div class="controls"><div class="joystick" id="joystick"><div class="stick" id="stick"></div></div><div class="actions"><button id="run" class="action-btn">LARI</button><button id="interact" class="action-btn main-action">INTERAKSI</button></div></div>
+<nav class="quickbar"><button data-panel="phone">▣<small>HP</small></button><button data-panel="bag">▤<small>TAS</small></button><button data-panel="map">⌖<small>PETA</small></button><button data-panel="status">◎<small>STATUS</small></button></nav>
+<div class="panel" id="panel"><div class="panel-head"><b id="panel-title">MENU</b><button id="panel-close">×</button></div><div id="panel-content"></div></div>
+<div class="pause-screen" id="pause-screen"><div class="pause-card"><div class="eyebrow">TKJ LIFE SIMULATOR</div><h1>JALANI<br><em>HARI-HARIMU.</em></h1><p>Belajar, berteman, praktik, dan bangun masa depanmu sebagai anak TKJ.</p><button id="continue" class="primary">LANJUT BERMAIN</button><button id="restart" class="secondary">ULANGI TUTORIAL</button><small>Prototype pengembangan · progres tersimpan di perangkat</small></div></div>
+</div>
+<script type="module" src="game.js"></script>
+</body></html>
