@@ -41,7 +41,7 @@ const state={money:50000,energy:100,hunger:90,level:1,xp:0,day:1,done:[],started
 try{Object.assign(state,JSON.parse(localStorage.getItem("tkj-life-save-v2")||"{}"))}catch{}
 const save=()=>localStorage.setItem("tkj-life-save-v2",JSON.stringify(state));
 const goals=[{id:"teacher",title:"Temui Pak Deni",desc:"Bicara dengan guru TKJ di dekat Lab TKJ.",reward:5000},{id:"lab",title:"Masuk ke Lab TKJ",desc:"Datangi pintu laboratorium TKJ.",reward:10000},{id:"friend",title:"Sapa teman sekelas",desc:"Temukan Raka di depan gedung sekolah.",reward:5000}];
-let goalIndex=Math.min(state.tutorial,2),nearest=null,toastTimer=0,keys={},move={x:0,y:0},running=false,paused=true,last=performance.now(),elapsed=0;
+let goalIndex=Math.min(state.tutorial,3),nearest=null,toastTimer=0,keys={},move={x:0,y:0},running=false,paused=true,last=performance.now(),elapsed=0;
 function money(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
 function showToast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
 function updateMission(){const g=goals[goalIndex];$("mission-title").textContent=g?g.title:"Hari pertama selesai!";$("mission-desc").textContent=g?g.desc:"Eksplorasi kota dan nikmati kehidupan sekolah."; $("mission-progress").style.width=(goalIndex/3*100)+"%";$("mission-step").textContent=goalIndex+" / 3 tujuan"}
