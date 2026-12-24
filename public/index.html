@@ -2,62 +2,66 @@
 <html lang="id">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Virtual SMKN 2 Indramayu</title>
+  <meta name="theme-color" content="#08131e">
+  <title>Virtual SMKN 2 Indramayu - Game Simulator</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header><div class="brand">VIRTUAL <b>SMKN 2 INDRAMAYU</b><small>SEKOLAH DALAM DUNIA DIGITAL</small></div><span id="connection">Menghubungkan...</span></header>
-<main>
-<section class="hero">
-  <div class="eyebrow">VIRTUAL CAMPUS EXPERIENCE</div>
-  <h1>Jelajahi sekolahmu<br><em>dalam dunia 3D.</em></h1>
-  <p>Daftar sebagai taruna/taruni virtual SMKN 2 Indramayu. Akun aktif otomatis setelah registrasi.</p>
-  <div class="steps"><span>01 · Identitas</span><span>02 · Jurusan & kelas</span><span>03 · Masuk kampus</span></div>
-</section>
-<section class="panel" id="registerPanel">
-  <h2>Registrasi pemain</h2>
-  <p class="muted">Gunakan username Instagram yang aktif. Jangan masukkan password Instagram.</p>
-  <form id="registration">
-    <label>Nama lengkap<input id="fullName" required maxlength="70" placeholder="Nama sesuai data sekolah"></label>
-    <label>Username Instagram<input id="instagram" required maxlength="40" placeholder="@username" autocomplete="off"></label>
-    <label>Jenis kelamin
-      <select id="gender" required>
-        <option value="">Pilih jenis kelamin</option>
-        <option value="L">Laki-laki</option>
-        <option value="P">Perempuan</option>
-      </select>
-    </label>
-    <div class="followbox">
-      <b>Ikuti akun resmi sekolah</b>
-      <p>@smkn2indramayu_official</p>
-      <a href="https://www.instagram.com/smkn2indramayu_official/" target="_blank" rel="noopener">Buka Instagram sekolah ↗</a>
-      <label class="check"><input id="followed" type="checkbox" required> Saya menyatakan sudah mengikuti akun tersebut.</label>
+<body class="launcher-body">
+<header class="game-header">
+  <a class="brand" href="./"><span class="brand-mark">V</span><span>VIRTUAL <b>SMKN 2 INDRAMAYU</b><small>OPEN WORLD SCHOOL SIMULATOR</small></span></a>
+  <span id="connection" class="connection"><i></i> MENGHUBUNGKAN</span>
+</header>
+<main class="launcher">
+  <section class="game-hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span></span> INDONESIAN SCHOOL LIFE SIMULATOR</div>
+      <h1>HIDUPI<br><em>KEHIDUPAN</em><br>SEKOLAHMU.</h1>
+      <p>Jelajahi lingkungan SMKN 2 Indramayu dalam dunia 3D. Berjalan, berlari, temukan berbagai tempat, selesaikan misi, dan temui pemain lain.</p>
+      <div class="hero-actions">
+        <button id="openCharacter" class="play-button" type="button">▶ MULAI BERMAIN</button>
+        <a class="outline-button" href="#features">LIHAT FITUR</a>
+      </div>
+      <div class="game-meta"><span><b>3D</b> OPEN WORLD</span><span><b>FREE</b> TO PLAY</span><span><b>LIVE</b> CAMPUS</span></div>
     </div>
-    <div class="two">
-      <label>Tingkat kelas<select id="grade" required><option value="">Pilih tingkat</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></label>
-      <label>Jurusan
-        <select id="major" required>
-          <option value="">Pilih jurusan</option>
-          <option value="NKPI">NKPI</option><option value="APHPI">APHPI</option><option value="TKJ">TKJ</option><option value="RPL">RPL</option><option value="TAB">TAB</option><option value="KULINER">KULINER</option><option value="APAPL">APAPL</option><option value="TP">TP</option>
-        </select>
-      </label>
+    <div class="hero-art">
+      <div class="art-glow"></div>
+      <div class="art-label"><span class="live-dot"></span> CAMPUS WORLD <b>ONLINE</b></div>
+      <div class="art-title">SMKN 2<br><strong>INDRAMAYU</strong></div>
+      <div class="art-subtitle">YOUR SCHOOL. YOUR WORLD.</div>
+      <div class="art-bottom"><span>EXPLORE THE CAMPUS</span><span>01 / 08</span></div>
     </div>
-    <div class="notice">Akun langsung aktif setelah registrasi. Status awal otomatis Taruna atau Taruni sesuai jenis kelamin. Jabatan dapat diberikan kemudian melalui pengangkatan admin.</div>
-    <button id="submitBtn" type="submit">Daftar & masuk</button>
-  </form>
-  <div id="message" role="status"></div>
-</section>
-<section class="panel hidden" id="statusPanel">
-  <h2>Status akun</h2><div id="statusContent"></div>
-  <button class="secondary" id="refreshBtn">Perbarui status</button>
-</section>
-<section class="panel hidden" id="campusPanel">
-  <h2>Selamat datang di Virtual SMKN 2 Indramayu!</h2>
-  <p id="playerSummary"></p>
-  <a class="buttonlink" href="campus.html">Masuk kampus 3D →</a>
-</section>
-<footer>Virtual SMKN 2 Indramayu · Prototipe pengembangan</footer>
+  </section>
+  <section class="character-panel" id="characterPanel">
+    <div class="panel-heading"><span class="eyebrow">PLAYER SETUP</span><button id="closeCharacter" class="close-button" type="button" aria-label="Tutup">×</button></div>
+    <h2>BUAT KARAKTER</h2>
+    <p class="muted">Isi identitas singkat, lalu langsung masuk ke permainan. Tidak ada pemeriksaan atau persetujuan admin.</p>
+    <form id="registration">
+      <label>Nama karakter<input id="fullName" required maxlength="70" placeholder="Masukkan nama karakter"></label>
+      <label>Karakter<select id="gender" required><option value="">Pilih karakter</option><option value="L">Taruna</option><option value="P">Taruni</option></select></label>
+      <div class="two">
+        <label>Tingkat<select id="grade" required><option value="">Tingkat</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></label>
+        <label>Jurusan<select id="major" required><option value="">Jurusan</option><option>NKPI</option><option>APHPI</option><option>TKJ</option><option>RPL</option><option>TAB</option><option>KULINER</option><option>APAPL</option><option>TP</option></select></label>
+      </div>
+      <label class="optional-label">Instagram <span>(opsional)</span><input id="instagram" maxlength="40" placeholder="@username"></label>
+      <div id="message" role="status"></div>
+      <button id="submitBtn" class="play-button full" type="submit">SIMPAN KARAKTER & MAIN</button>
+    </form>
+  </section>
+  <section class="continue-panel hidden" id="campusPanel">
+    <div><span class="eyebrow">PLAYER READY</span><h2 id="welcomeTitle">SELAMAT DATANG</h2><p id="playerSummary"></p></div>
+    <a class="play-button" href="campus.html">▶ LANJUTKAN PERMAINAN</a>
+  </section>
+  <section class="features" id="features">
+    <div class="section-heading"><span class="eyebrow">GAMEPLAY</span><h2>JELAJAHI DUNIA SEKOLAH</h2></div>
+    <div class="feature-grid">
+      <article><span>01</span><b>OPEN WORLD 3D</b><p>Jelajahi gerbang, gedung utama, kantin, UKS, barak ekskul, dan area sekolah.</p></article>
+      <article><span>02</span><b>FREE MOVEMENT</b><p>Kendalikan karakter dengan keyboard atau joystick di layar HP.</p></article>
+      <article><span>03</span><b>MISI & EKSPLORASI</b><p>Kunjungi lokasi, temukan area baru, dan selesaikan misi kampus.</p></article>
+      <article><span>04</span><b>MULTIPLAYER</b><p>Temui pemain lain yang sedang menjelajahi kampus secara online.</p></article>
+    </div>
+  </section>
 </main>
+<footer>VIRTUAL SMKN 2 INDRAMAYU <span>·</span> SCHOOL LIFE SIMULATOR</footer>
 <script type="module" src="maintenance.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>
