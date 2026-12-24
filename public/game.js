@@ -69,7 +69,7 @@ if(!supportsWebGL2){
   }
   function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;if(!paused){const dx=(keys.d?1:0)-(keys.a?1:0)+joy.x,dz=(keys.w?1:0)-(keys.s?1:0)-joy.y;const len=Math.hypot(dx,dz);if(len>.08){const speed=(running||keys.shift?8:4.2)*dt;px+=dx/len*speed;pz+=dz/len*speed}px=Math.max(-70,Math.min(70,px));pz=Math.max(-70,Math.min(70,pz));state.clock=(420+Math.floor((now/1000)*2))%1440;updateHud();}draw(now);requestAnimationFrame(frame)}
   updateMission();updateHud();$("pause-screen").classList.remove("hidden");requestAnimationFrame(frame);
-  return;
+
 }else{
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc7d7);scene.fog=new THREE.Fog(0x9dc7d7,48,150);
