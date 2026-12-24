@@ -1,5 +1,77 @@
 import * as THREE from "three";
 const $=id=>document.getElementById(id);
+const probe=document.createElement("canvas");
+const supportsWebGL2=!!probe.getContext("webgl2",{failIfMajorPerformanceCaveat:false});
+if(!supportsWebGL2){
+  // Low-end graphics fallback for devices such as Intel HD 4000: playable 2D/isometric mode.
+  const canvas=$("world"),ctx=canvas.getContext("2d");
+  if(!ctx)throw new Error("Browser tidak mendukung Canvas 2D.");
+  const saveKey="tkj-life-save-v2";
+  const state={money:50000,level:1,xp:0,day:1,clock:420,tutorial:0,done:[],inventory:["Buku catatan","HP"]};
+  try{Object.assign(state,JSON.parse(localStorage.getItem(saveKey)||"{}"))}catch{}
+  const save=()=>localStorage.setItem(saveKey,JSON.stringify(state));
+  const goals=[["teacher","Temui Pak Deni","Bicara dengan guru TKJ di dekat Lab TKJ.",5000],["lab","Masuk ke Lab TKJ","Datangi pintu laboratorium TKJ.",10000],["friend","Sapa teman sekelas","Temukan Raka di depan gedung sekolah.",5000]];
+  let goal=Math.min(state.tutorial||0,3),px=0,pz=-5,paused=true,keys={},joy={x:0,y:0},running=false,nearest=null,last=performance.now(),toastTimer=0;
+  const places=[
+    {id:"school",x:0,z:-48,w:27,d:17,name:"SMKN 2 INDRAMAYU",color:"#e6e0d1"},
+    {id:"lab",x:23,z:-23,w:17,d:13,name:"LAB TKJ",color:"#cbd8d8"},
+    {id:"canteen",x:-24,z:-22,w:14,d:11,name:"KANTIN",color:"#dfbd83"},
+    {id:"store",x:27,z:9,w:15,d:12,name:"TOKO KOMPUTER",color:"#d7d1c3"},
+    {id:"kos",x:-26,z:13,w:15,d:13,name:"RUMAH KOS",color:"#d9c3a5"},
+    {id:"hall",x:0,z:46,w:18,d:14,name:"BALAI WARGA",color:"#d8d8ca"}
+  ];
+  const people=[{id:"teacher",x:17,z:-17,name:"Pak Deni · Guru TKJ",color:"#923e35"},{id:"friend",x:-5,z:-40,name:"Raka · Teman sekelas",color:"#28648a"},{id:"canteen",x:-20,z:-14,name:"Penjaga kantin",color:"#477c55"},{id:"store",x:29,z:4,name:"Penjaga toko",color:"#70549a"}];
+  function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+  addEventListener("resize",resize);resize();
+  function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
+  function updateMission(){const g=goals[goal];$("mission-title").textContent=g?g[1]:"Hari pertama selesai!";$("mission-desc").textContent=g?g[2]:"Eksplorasi sekolah dan lingkungan kota."; $("mission-progress").style.width=(goal/3*100)+"%";$("mission-step").textContent=goal+" / 3 tujuan"}
+  function updateHud(){const h=Math.floor(state.clock/60)%24,m=state.clock%60;$("clock").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");$("money").textContent="Rp"+state.money.toLocaleString("id-ID");$("day").textContent=["SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU","MINGGU"][(state.day-1)%7]+" · "+String(state.day).padStart(2,"0")}
+  function openPanel(title,html){$("panel-title").textContent=title;$("panel-content").innerHTML=html;$("panel").classList.add("open")}
+  function closePanel(){$("panel").classList.remove("open")}
+  function complete(id){const g=goals[goal];if(!g||g[0]!==id)return;state.done.push(id);state.money+=g[3];state.xp+=25;goal=Math.min(goal+1,3);state.tutorial=goal;updateMission();updateHud();save();toast(g[1]+" selesai · +Rp"+g[3].toLocaleString("id-ID"))}
+  function interact(){if(!nearest){toast("Dekati guru, teman, atau bangunan untuk berinteraksi.");return}
+    if(nearest.id==="teacher"){openPanel("Pak Deni · Guru TKJ",'<p>“Selamat datang di jurusan TKJ! Hari ini kita akan mengenal sekolah dan laboratorium.”</p><button class="panel-action" id="ok">MENGERTI</button>');$("ok").onclick=()=>{closePanel();complete("teacher")}}
+    else if(nearest.id==="lab"){openPanel("Laboratorium TKJ",'<p>Tempat praktik komputer dan jaringan.</p><div class="row"><span>Router & Switch</span><b>Perangkat jaringan</b></div><div class="row"><span>Kabel UTP</span><b>Media LAN</b></div><button class="panel-action" id="practice">MULAI PRAKTIK</button>');$("practice").onclick=()=>{closePanel();complete("lab");toast("Modul praktik lanjutan akan hadir pada update berikutnya.")}}
+    else if(nearest.id==="friend"){openPanel("Raka · Teman sekelas",'<p>“Eh, kamu anak baru TKJ juga? Yuk belajar jaringan bareng!”</p><button class="panel-action" id="hi">SAPA RAKA</button>');$("hi").onclick=()=>{closePanel();complete("friend");toast("Raka: Sampai ketemu di kelas!")}}
+    else{openPanel(nearest.name,'<p>Selamat datang! Air mineral tersedia seharga Rp4.000.</p><button class="panel-action" id="buy">BELI AIR MINERAL · Rp4.000</button>');$("buy").onclick=()=>{if(state.money<4000){toast("Uang belum cukup.");return}state.money-=4000;state.inventory.push("Air mineral");save();updateHud();closePanel();toast("Air mineral dibeli.")}}
+  }
+  $("interact").onclick=interact;$("panel-close").onclick=closePanel;
+  $("pause").onclick=()=>{paused=true;$("pause-screen").classList.remove("hidden")};$("continue").onclick=()=>{paused=false;$("pause-screen").classList.add("hidden")};
+  $("restart").onclick=()=>{goal=0;state.tutorial=0;state.done=[];updateMission();save();paused=false;$("pause-screen").classList.add("hidden");toast("Tutorial dimulai ulang.")};
+  addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="e"&&!paused)interact();if(e.key==="Escape")$("pause").click()});
+  addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+  $("run").addEventListener("pointerdown",()=>running=true);["pointerup","pointercancel","pointerleave"].forEach(ev=>$("run").addEventListener(ev,()=>running=false));
+  const joyEl=$("joystick"),stick=$("stick");let joyId=null;
+  joyEl.addEventListener("pointerdown",e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);moveJoy(e)});joyEl.addEventListener("pointermove",e=>{if(e.pointerId===joyId)moveJoy(e)});
+  function moveJoy(e){const r=joyEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),s=Math.min(1,42/(len||1));joy.x=dx*s/42;joy.y=dy*s/42;stick.style.transform="translate("+dx*s+"px,"+dy*s+"px)"}
+  function resetJoy(){joyId=null;joy={x:0,y:0};stick.style.transform="translate(0,0)"}joyEl.addEventListener("pointerup",resetJoy);joyEl.addEventListener("pointercancel",resetJoy);
+  document.querySelectorAll(".quickbar button").forEach(b=>b.onclick=()=>{const type=b.dataset.panel;if(type==="map")openPanel("PETA LINGKUNGAN","<p>SMKN 2 Indramayu · Lab TKJ · Kantin · Toko komputer · Rumah kos · Balai warga.</p>");if(type==="bag")openPanel("TAS SEKOLAH",state.inventory.map(x=>'<div class="row"><span>'+x+'</span><b>Dimiliki</b></div>').join(""));if(type==="status")openPanel("STATUS KARAKTER",'<div class="row"><span>Level</span><b>'+state.level+'</b></div><div class="row"><span>XP</span><b>'+state.xp+'</b></div><div class="row"><span>Saldo</span><b>Rp'+state.money.toLocaleString("id-ID")+'</b></div>');if(type==="phone")openPanel("PONSEL",'<p>Jam simulasi: '+$("clock").textContent+'</p><p>Selamat menjalani hari sebagai siswa TKJ!</p>')});
+  function rounded(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+  function draw(now){const w=innerWidth,h=innerHeight;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#8bc1d5");sky.addColorStop(.62,"#c8d9ca");sky.addColorStop(1,"#698a5d");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    const scale=Math.min(w/900,h/620),ox=w/2-px*8,oy=h*.49-pz*5;
+    function project(x,z){return [ox+x*scale*1.45,oy+(z-pz)*scale*.72]}
+    // distant skyline and tropical tree line
+    for(let i=-8;i<=8;i++){const [x,y]=project(i*12,-75);ctx.fillStyle=i%2?"#668b82":"#79968d";ctx.fillRect(x-16*scale,y-65*scale,32*scale,65*scale)}
+    // road grid
+    ctx.fillStyle="#bdb9a5";let [rx,ry]=project(0,0);ctx.fillRect(rx-9*scale,0,18*scale,h);ctx.fillRect(0,ry-8*scale,w,16*scale);
+    ctx.fillStyle="#424a4e";ctx.fillRect(rx-6*scale,0,12*scale,h);ctx.fillRect(0,ry-5*scale,w,10*scale);
+    ctx.strokeStyle="#e7c96d";ctx.setLineDash([12*scale,10*scale]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(rx,0);ctx.lineTo(rx,h);ctx.moveTo(0,ry);ctx.lineTo(w,ry);ctx.stroke();ctx.setLineDash([]);
+    // buildings, trees and objects sorted by depth
+    const objects=[...places.map(p=>({kind:"building",...p})),...people.map(p=>({kind:"person",...p}))].sort((a,b)=>a.z-b.z);
+    for(const o of objects){const [x,y]=project(o.x,o.z);if(o.kind==="building"){const bw=o.w*scale*1.1,bh=o.h*scale*.72,dep=o.d*scale*.35;ctx.fillStyle="#0003";ctx.fillRect(x-bw/2+5,y-bh+dep,bw,bh);ctx.fillStyle=o.color;ctx.fillRect(x-bw/2,y-bh,bw,bh);ctx.fillStyle="#344b59";ctx.fillRect(x-bw/2-3,y-bh-7*scale,bw+6,9*scale);ctx.fillStyle="#8fc0ca";for(let j=0;j<Math.max(2,Math.floor(o.w/4));j++){ctx.fillRect(x-bw/2+8*scale+j*(bw-16*scale)/Math.max(1,Math.floor(o.w/4)-1),y-bh+15*scale,9*scale,13*scale)}ctx.fillStyle="#17334b";ctx.fillRect(x-bw*.38,y-bh+5*scale,bw*.76,15*scale);ctx.fillStyle="#fff";ctx.font="bold "+Math.max(7,9*scale)+"px Arial";ctx.textAlign="center";ctx.fillText(o.name,x,y-bh+16*scale)}
+    else{ctx.fillStyle="#0003";ctx.beginPath();ctx.ellipse(x,y,10*scale,4*scale,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=o.color;ctx.fillRect(x-6*scale,y-24*scale,12*scale,20*scale);ctx.fillStyle="#b98260";ctx.beginPath();ctx.arc(x,y-29*scale,6*scale,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold "+Math.max(8,10*scale)+"px Arial";ctx.textAlign="center";ctx.fillText(o.name.split(" · ")[0],x,y-39*scale)}}
+    // player
+    const [x,y]=project(0,0);ctx.fillStyle="#0004";ctx.beginPath();ctx.ellipse(x,y+8*scale,12*scale,5*scale,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#1c3449";ctx.fillRect(x-7*scale,y-24*scale,14*scale,24*scale);ctx.fillStyle="#eee9db";ctx.fillRect(x-8*scale,y-43*scale,16*scale,21*scale);ctx.fillStyle="#b98260";ctx.beginPath();ctx.arc(x,y-49*scale,7*scale,0,Math.PI*2);ctx.fill();ctx.fillStyle="#24313b";ctx.fillRect(x-7*scale,y-56*scale,14*scale,4*scale);
+    // nearby interaction
+    nearest=[...people.map(p=>({...p,d:Math.hypot(px-p.x,pz-p.z)})),...places.filter(p=>["lab","canteen","store"].includes(p.id)).map(p=>({...p,id:p.id==="lab"?"lab":p.id,d:Math.hypot(px-p.x,pz-p.z)}))].sort((a,b)=>a.d-b.d)[0];
+    const can=nearest&&nearest.d<9;$("hint").classList.toggle("show",!!can);$("hint").textContent=can?"E · "+nearest.name:"";
+    $("location").textContent=pz<-34?"AREA SEKOLAH":px>12&&pz<0?"LAB & TOKO KOMPUTER":px<-12?"KANTIN & WARUNG":"LINGKUNGAN INDRAMAYU";$("location").classList.add("show");
+  }
+  function frame(now){const dt=Math.min((now-last)/1000,.04);last=now;if(!paused){const dx=(keys.d?1:0)-(keys.a?1:0)+joy.x,dz=(keys.w?1:0)-(keys.s?1:0)-joy.y;const len=Math.hypot(dx,dz);if(len>.08){const speed=(running||keys.shift?8:4.2)*dt;px+=dx/len*speed;pz+=dz/len*speed}px=Math.max(-70,Math.min(70,px));pz=Math.max(-70,Math.min(70,pz));state.clock=(420+Math.floor((now/1000)*2))%1440;updateHud();}draw(now);requestAnimationFrame(frame)}
+  updateMission();updateHud();$("pause-screen").classList.remove("hidden");requestAnimationFrame(frame);
+  return;
+}else{
+const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dc7d7);scene.fog=new THREE.Fog(0x9dc7d7,48,150);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({canvas:$("world"),antialias:true,powerPreference:"high-performance"});
@@ -63,3 +135,5 @@ camera.position.set(8,7.5,5);camera.lookAt(0,1,-5);updateMission();updateHud();r
 $("pause-screen").classList.remove("hidden");
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+
+}
