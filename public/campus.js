@@ -1438,7 +1438,7 @@ joystick.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)setStick
 function releaseJoy(){joyPointer=null;mobile.x=0;mobile.z=0;stick.style.transform="translate(0,0)";}
 joystick.addEventListener("pointerup",releaseJoy); joystick.addEventListener("pointercancel",releaseJoy);
 let running=false, jumpUntil=0;
-document.querySelector("#run").addEventListener("click",()=>{running=!running;document.querySelector("#run").textContent=running?"LARI: ON":"LARI";document.querySelector("#run").classList.toggle("active",running);});
+document.querySelector("#interact")?.addEventListener("click",()=>window.dispatchEvent(new KeyboardEvent("keydown",{key:"e",bubbles:true})));\ndocument.querySelector("#run").addEventListener("click",()=>{running=!running;document.querySelector("#run").textContent=running?"LARI: ON":"LARI";document.querySelector("#run").classList.toggle("active",running);});
 // Tombol sentuh hanya ditampilkan pada perangkat HP/tablet; laptop memakai Shift dan Space.
 const mobileControls=document.querySelector(".mobile-controls");
 const touchDevice=window.matchMedia("(max-width: 900px) and (pointer: coarse)").matches;
