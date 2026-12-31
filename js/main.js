@@ -42,7 +42,7 @@ function drawWorld(){if(state.insideRoom){drawInterior(state.insideRoom);return}
  for(const p of places)isoBuilding(p);
  // pohon isometrik
  for(let i=0;i<8;i++){let x=(i*190-camera*.65)%(W+150);ctx.fillStyle='#704b31';ctx.fillRect(x,g-10,9,43);ctx.fillStyle='#397b50';ctx.beginPath();ctx.ellipse(x+4,g-20,25,32,0,0,Math.PI*2);ctx.fill()}
- drawPlayer(W*.48,g-30)}
+ drawPlayer(state.x-camera,g-30)}
 function drawPlayer(x,y){let bob=state.walking?Math.sin(performance.now()/110)*2:0;ctx.save();ctx.translate(x,y+bob);ctx.scale(.9,.9);ctx.lineWidth=3;ctx.strokeStyle='#17202b';
  // shadow
  ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,34,18,7,0,0,Math.PI*2);ctx.fill();
